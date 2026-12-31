@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>My Life Fitness</title>
+<meta name="claude:search" content="App de vida fitness em português com treinos, dieta, água, sono, hábitos e progresso. A pessoa segue programas de treino com cronômetro de descanso, registra cargas e refeições, recebe um cardápio semanal com lista de compras e acompanha peso e medidas em gráficos. Visual rosa com uma barra de anilhas coloridas que se enche conforme o dia avança. Também: rastreador fitness, diário alimentar, contador de calorias, planilha de treino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#ffb8cb">
+</head><body>
+<header><a class="logo" href="#hoje">My Life Fitness</a>
+<nav aria-label="Seções"><a href="#hoje">Hoje</a><a href="#treinos">Treinos</a><a href="#dieta">Dieta</a><a href="#progresso">Progresso</a><a href="#perfil">Perfil</a></nav></header>
+<p id="note" role="status" hidden></p>
+<main id="app"><section class="band"><h1>My Life Fitness</h1><p id="load">Carregando seus dados…</p></section></main>
+<div id="timer" hidden></div>
+<dialog id="dlg" aria-label="Janela"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>if(!window.claude&&"serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
