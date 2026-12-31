@@ -43,7 +43,6 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}legend{font:800 24px 
 #timer[hidden]{display:none}#timer .big{font-size:38px;font-variant-numeric:tabular-nums}#timer button{border-color:var(--bg);color:var(--bg)}
 dialog{border:0;border-radius:14px;padding:22px;width:min(560px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgb(30 10 18/.6)}
 #toast{position:fixed;left:50%;bottom:90px;translate:-50%;z-index:20;width:max-content;max-width:calc(100vw - 32px)}#toast div{background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 16px;display:flex;gap:10px;align-items:center;min-height:48px}#toast button{color:inherit;border:0;text-decoration:underline}
-#note{max-width:none;background:var(--yel);color:#1e1116;padding:8px max(5vw,16px);font-weight:500}
 .warn{background:var(--yel);color:#1e1116;padding:12px 14px;border-radius:8px;font-weight:500}
 .chart{width:100%;height:230px;display:block;touch-action:pan-y}.chart text{fill:var(--soft);font:14px Barlow,sans-serif}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}

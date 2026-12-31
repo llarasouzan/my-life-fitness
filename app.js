@@ -11,25 +11,11 @@ const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch {
 const clone = x => JSON.parse(JSON.stringify(x));
 
 // ---------- dados ----------
-let docs = {}, col = null, ready = false, lastToday = iso();
+let docs = {}, ready = false, lastToday = iso();
 let S = { view: 'hoje', date: iso(), tab: { treinos: 'semana', dieta: 'diario', progresso: 'peso' }, wd: new Date().getDay(), q: '', grp: '', lift: '', dlg: null };
 let active = LS.get('mlf-active');
-const pend = {}, busy = {};
 const saveLocal = () => LS.set('mlf-docs', docs);
-async function flush(id) {
-  if (busy[id]) return; busy[id] = true;
-  while (id in pend) {
-    const v = pend[id];
-    try { v === null ? await col.doc(id).delete() : await col.doc(id).set(v); if (pend[id] === v) delete pend[id] }
-    catch (e) {
-      if (e?.code === 'unavailable' && !v?.__r) { await new Promise(r => setTimeout(r, 900 + Math.random() * 900)); try { v === null ? await col.doc(id).delete() : await col.doc(id).set(v); if (pend[id] === v) delete pend[id]; continue } catch { } }
-      if (pend[id] === v) delete pend[id];
-      toast('Não foi possível salvar. Confira a conexão e tente de novo.'); break;
-    }
-  }
-  busy[id] = false;
-}
-function put(id, v, draw = true) { if (v === null) delete docs[id]; else docs[id] = clone(v); if (col) { pend[id] = v === null ? null : docs[id]; flush(id) } else saveLocal(); if (draw) render() }
+function put(id, v, draw = true) { if (v === null) delete docs[id]; else docs[id] = clone(v); saveLocal(); if (draw) render() }
 const of = p => Object.entries(docs).filter(([k]) => k.startsWith(p)).map(([id, v]) => ({ id, ...v }));
 const prof = () => docs.profile;
 const day = (d = S.date) => ({ date: d, water: 0, sleep: 0, habits: {}, food: [], ...docs['d-' + d] });
@@ -278,25 +264,7 @@ document.addEventListener('submit', e => {
 document.addEventListener('visibilitychange', () => { const n = iso(); if (!document.hidden && n !== lastToday) { if (S.date === lastToday) S.date = n; lastToday = n; render() } });
 
 // ---------- início ----------
-const note = m => { $('#note').textContent = m || ''; $('#note').hidden = !m };
-function begin() { if (ready) return; ready = true; route(); if (S.dlg) drawDlg() }
-function local(m) { docs = LS.get('mlf-docs') || {}; note(m); begin() }
-async function boot(saved) {
-  if (saved?.S) { S = { ...S, ...saved.S }; }
-  if (!window.claude?.use) return local('');
-  let slow = setTimeout(() => { if (!ready) $('#load').textContent = 'Ainda conectando para buscar seus dados. Aguarde um pouco.' }, 10000);
-  let db = null, me = null; try { const [a, u] = await Promise.all([claude.use('db'), claude.use('user')]); db = a; me = await u?.id() } catch { }
-  if (!db || !me) { clearTimeout(slow); return local('Sem conexão com sua conta: os dados ficam salvos só neste navegador.') }
-  col = db.collection('data/users/' + me); let cached = null;
-  const late = setTimeout(() => { if (!ready && cached) { docs = cached; begin() } if (cached) note('Mostrando a última cópia salva. Ela pode estar desatualizada.') }, 10000);
-  col.onSnapshot(q => {
-    const n = {}; q.docs.forEach(x => n[x.id] = x.data()); for (const id in pend) pend[id] === null ? delete n[id] : n[id] = pend[id];
-    if (q.metadata.fromCache && !ready) { if (!q.empty) cached = n; return }
-    if (!q.metadata.fromCache) { clearTimeout(late); clearTimeout(slow); note('') }
-    const key = o => JSON.stringify(Object.keys(o).sort().map(k => [k, sortK(o[k])])), same = key(n) === key(docs); docs = n; if (!ready) begin(); else if (!same) render();
-  }, () => { clearTimeout(late); clearTimeout(slow); if (!ready) { $('#load').textContent = 'Não foi possível abrir seus dados. Feche e abra a página de novo.' } else note('A conexão com seus dados caiu. Feche e abra a página de novo antes de registrar mais.') });
-}
-const sortK = o => o && typeof o === 'object' ? Array.isArray(o) ? o.map(sortK) : Object.keys(o).sort().map(k => [k, sortK(o[k])]) : o;
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));
-hot?.ready ? hot.ready(boot) : boot(hot?.data);
+docs = LS.get('mlf-docs') || {};
+ready = true;
+route();
 }
